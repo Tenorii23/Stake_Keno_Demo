@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Stake Keno</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="app-root">
+    <header class="top-nav">
+      <div class="top-nav-left">
+        <div class="brand-logo">
+          <i class="fas fa-dice"></i>
+          <span>Stake</span>
+        </div>
+        <button id="menu-btn" class="menu-btn">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+
+      <div class="top-nav-center">
+        <div class="balance-pill">
+          <i class="fas fa-wallet"></i>
+          <span class="balance-currency">$</span>
+          <span id="balance-amount">200.00</span>
+        </div>
+
+        <button id="add-money-btn" class="add-btn">
+          <i class="fas fa-plus"></i>
+        </button>
+
+        <div id="add-money-popup" class="add-popup hidden">
+          <div class="add-popup-title">Add money</div>
+          <div class="add-popup-row">
+            <button class="add-popup-btn" data-add="100">+$100</button>
+            <button class="add-popup-btn" data-add="500">+$500</button>
+            <button class="add-popup-btn" data-add="1000">+$1000</button>
+          </div>
+          <div class="add-popup-row custom-row">
+            <input id="add-custom-input" type="number" min="0" step="0.01" placeholder="Custom" />
+            <button id="add-custom-btn" class="add-popup-btn full">Add</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-nav-right">
+        <button id="stats-open" class="stats-open-btn">
+          <i class="fas fa-chart-line"></i>
+          <span>Stats</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-layout">
+      <section class="panel panel-left">
+        <div class="panel-header-tabs">
+          <button class="tab-btn active" data-tab="manual">
+            <i class="fas fa-hand-pointer"></i>
+            <span>Manual</span>
+          </button>
+          <button class="tab-btn" data-tab="auto">
+            <i class="fas fa-robot"></i>
+            <span>Auto</span>
+          </button>
+          <button class="tab-btn" data-tab="quick">
+            <i class="fas fa-bolt"></i>
+            <span>Quick Pick</span>
+          </button>
+        </div>
+
+        <div class="panel-body">
+          <div class="form-group">
+            <div class="label-row">
+              <span>Bet Amount</span>
+              <span class="label-secondary" id="bet-preview">$0.00</span>
+            </div>
+            <div class="bet-row">
+              <div class="bet-input-wrap">
+                <span class="bet-currency">$</span>
+                <input id="bet-input" type="number" min="0" step="0.01" value="1.00" />
+              </div>
+              <div class="bet-shortcuts">
+                <button class="btn mini dark" data-bet-action="half">½</button>
+                <button class="btn mini dark" data-bet-action="double">2×</button>
+                <button class="btn mini dark" data-bet-action="max">Max</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="label-row">
+              <span>Numbers Selected</span>
+              <span class="label-secondary" id="numbers-count">0</span>
+            </div>
+            <div class="keno-numbers-control">
+              <button id="clear-numbers" class="btn mini dark">
+                <i class="fas fa-trash"></i>
+                Clear
+              </button>
+              <button id="quick-pick-3" class="btn mini dark">Pick 3</button>
+              <button id="quick-pick-5" class="btn mini dark">Pick 5</button>
+              <button id="quick-pick-7" class="btn mini dark">Pick 7</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="keno-payout-card">
+              <div class="payout-header">
+                <i class="fas fa-trophy"></i>
+                <span>Payout Table</span>
+              </div>
+              <div class="payout-table">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Hits</th>
+                      <th>Multiplier</th>
+                      <th>Win</th>
+                    </tr>
+                  </thead>
+                  <tbody id="payout-table-body">
+                    <!-- Payout rows will be populated by JavaScript -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <button id="bet-btn" class="btn primary large">
+              <i class="fas fa-play"></i>
+              <span>Play Keno</span>
+            </button>
+          </div>
+
+          <div class="form-group total-profit-group">
+            <div class="total-profit-header">
+              <span id="result-label">Last Result</span>
+              <span id="result-amount">—</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="recent-multipliers">
+              <div class="recent-label">
+                <i class="fas fa-history"></i>
+                <span>Recent Results</span>
+              </div>
+              <div id="recent-results" class="recent-values"></div>
+            </div>
+          </div>
+
+          <div id="auto-info" class="auto-info hidden">
+            <i class="fas fa-info-circle"></i>
+            Auto mode is visual only in this demo.
+          </div>
+        </div>
+
+        <footer class="panel-footer">
+          <div class="footer-text">
+            <i class="fas fa-shield-alt"></i>
+            <span>Provably Fair • Demo only</span>
+          </div>
+        </footer>
+      </section>
+
+      <section class="panel panel-center keno-center">
+        <div class="keno-stage">
+          <div class="keno-header">
+            <div class="keno-title">
+              <i class="fas fa-star"></i>
+              <span>Keno</span>
+              <span class="game-subtitle">Stake Originals</span>
+            </div>
+             <div class="keno-speed-controls">
+    <div class="speed-buttons">
+      <button class="speed-btn active" data-speed="normal">
+        <i class="fas fa-walking"></i>
+        <span>Normal</span>
+      </button>
+      <button class="speed-btn" data-speed="fast">
+        <i class="fas fa-running"></i>
+        <span>Fast</span>
+      </button>
+      <button class="speed-btn" data-speed="turbo">
+        <i class="fas fa-bolt"></i>
+        <span>Turbo</span>
+      </button>
+    </div>
+  </div>
+            <div class="keno-info">
+              <div class="info-item">
+                <i class="fas fa-bullseye"></i>
+                <span>Pick 1-10 numbers</span>
+              </div>
+              <div class="info-item">
+                <i class="fas fa-dice"></i>
+                <span>10 numbers drawn</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="keno-display">
+            <div class="keno-grid-container">
+              <div class="keno-grid" id="keno-grid">
+                <!-- Numbers 1-40 will be generated by JavaScript -->
+              </div>
+            </div>
+          </div>
+
+          <div class="keno-bottom">
+            <div class="keno-drawn-section">
+              <div class="keno-drawn-header">
+                <i class="fas fa-spinner"></i>
+                <span>Drawn Numbers</span>
+                <div class="drawn-progress">
+                  <div class="drawn-progress">
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress-fill"></div>
+  </div>
+  <span id="drawn-count">0</span>/<span>10</span>
+</div>
+                  <span id="drawn-count">0</span>/<span>10</span>
+                </div>
+              </div>
+              <div id="drawn-numbers" class="keno-drawn-list">
+                <div class="keno-drawn-placeholder">
+                  <i class="fas fa-hand-pointer"></i>
+                  <span>Select numbers and click PLAY</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="keno-stats-section">
+              <div class="keno-stats">
+                <div class="keno-stat">
+                  <div class="stat-label">
+                    <i class="fas fa-crosshairs"></i>
+                    <span>Hit:</span>
+                  </div>
+                  <div id="hit-count" class="stat-value">0</div>
+                </div>
+                <div class="keno-stat">
+                  <div class="stat-label">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Selected:</span>
+                  </div>
+                  <div id="selected-count" class="stat-value">0</div>
+                </div>
+                <div class="keno-stat win-stat">
+                  <div class="stat-label">
+                    <i class="fas fa-coins"></i>
+                    <span>Win:</span>
+                  </div>
+                  <div id="win-amount" class="stat-value">$0.00</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside id="stats-panel" class="panel panel-right">
+        <header class="stats-header">
+          <div class="stats-left">
+            <i class="fas fa-chart-bar stats-icon"></i>
+            <span>Live Stats</span>
+          </div>
+          <div class="stats-right">
+            <button id="stats-refresh" class="icon-btn" title="Refresh">
+              <i class="fas fa-redo"></i>
+            </button>
+            <button id="stats-close" class="icon-btn" title="Close">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        </header>
+
+        <div class="panel-body stats-body">
+          <div class="stats-cards">
+            <div class="stats-card">
+              <div class="stats-label">Profit</div>
+              <div id="stats-profit" class="stats-value positive">$0.00</div>
+              <div class="stats-sub">Today</div>
+            </div>
+            <div class="stats-card">
+              <div class="stats-label">Wagered</div>
+              <div id="stats-wagered" class="stats-value">$0.00</div>
+              <div class="stats-sub">Total bet</div>
+            </div>
+            <div class="stats-card">
+              <div class="stats-label">Wins</div>
+              <div id="stats-wins" class="stats-value">0</div>
+              <div class="stats-sub">Losses <span id="stats-losses">0</span></div>
+            </div>
+          </div>
+
+          <div class="stats-advanced">
+            <!-- Advanced stats will be populated by JavaScript -->
+          </div>
+
+          <div class="stats-chart-card">
+            <div class="stats-chart-header">
+              <i class="fas fa-line-chart"></i>
+              <span>Profit History</span>
+            </div>
+            <div class="stats-chart-container">
+              <canvas id="stats-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Menu Panel -->
+  <div id="menu-panel" class="menu-panel hidden">
+    <div class="menu-header">
+      <div class="menu-header-left">
+        <i class="fas fa-dice menu-logo"></i>
+        <h3>Stake Games</h3>
+      </div>
+      <button class="menu-close">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="menu-games">
+      <div class="game-card" data-game="mines">
+        <div class="game-icon">💣</div>
+        <div class="game-info">
+          <h4>Mines</h4>
+          <p>Find gems, avoid mines</p>
+        </div>
+        <div class="game-badge">Hot</div>
+      </div>
+
+      <div class="game-card" data-game="limbo">
+        <div class="game-icon">🎯</div>
+        <div class="game-info">
+          <h4>Limbo</h4>
+          <p>Instant multiplier game</p>
+        </div>
+        <div class="game-badge">Popular</div>
+      </div>
+
+      <div class="game-card" data-game="crash">
+        <div class="game-icon">🚀</div>
+        <div class="game-info">
+          <h4>Crash</h4>
+          <p>Cash out before it crashes</p>
+        </div>
+        <div class="game-badge">Trending</div>
+      </div>
+
+      <div class="game-card active" data-game="keno">
+        <div class="game-icon">🎰</div>
+        <div class="game-info">
+          <h4>Keno</h4>
+          <p>Lottery style number game</p>
+        </div>
+        <div class="game-badge active">
+          <i class="fas fa-play"></i>
+          Playing
+        </div>
+      </div>
+
+      <div class="game-card" data-game="dice">
+        <div class="game-icon">🎲</div>
+        <div class="game-info">
+          <h4>Dice</h4>
+          <p>Classic dice game</p>
+        </div>
+        <div class="game-badge">New</div>
+      </div>
+    </div>
+    <div class="menu-footer">
+      <button class="btn dark small" id="reset-stats">
+        <i class="fas fa-trash"></i>
+        Reset Stats
+      </button>
+      <button class="btn dark small" id="fairness-btn">
+        <i class="fas fa-shield-alt"></i>
+        Fairness
+      </button>
+    </div>
+  </div>
+
+  <!-- Notification Container -->
+  <div class="notification-container"></div>
+  <!-- Audio Elements -->
+  
+
+  <audio id="sound-select" preload="auto"></audio>
+  <audio id="sound-draw" preload="auto"></audio>
+  <audio id="sound-hit" preload="auto"></audio>
+  <audio id="sound-win" preload="auto"></audio>
+  <audio id="sound-lose" preload="auto"></audio>
+  <audio id="sound-click" preload="auto"></audio>
+
+
+  <script src="app.js"></script>
+</body>
+</html>
